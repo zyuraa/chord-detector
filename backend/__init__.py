@@ -77,7 +77,7 @@ def audio_callback(indata, frames, time, status):
     alpha = 0.8
     latest_chroma = alpha * latest_chroma + (1 - alpha) * chroma
 
-# 🪟 PyQt6 window
+# PyQt6 window
 class ChromaViewer(QMainWindow):
     def __init__(self):
         super().__init__()
