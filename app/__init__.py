@@ -57,13 +57,19 @@ def audio_callback(indata, frames, time, status):
     else:
         audio = indata[:, 0]
 
-    # Compute chroma
-    chroma = librosa.feature.chroma_cqt(y=audio, sr=SR)
+    rms = np.sqrt(np.mean(audio**2))
 
-    # Average over time axis
-    chroma = np.mean(chroma, axis=1)
+    # detect audio input
+    if rms < 0.01:
+        chroma = np.zeros(12)
+    else:
+        # Compute chroma
+        chroma = librosa.feature.chroma_stft(y=audio, sr=SR)
 
-    # Normalize (optional but helps visualization)
+        # Average over time axis
+        chroma = np.mean(chroma, axis=1)
+
+    # Normalize 
     if np.max(chroma) > 0:
         chroma = chroma / np.max(chroma)
 
@@ -124,9 +130,7 @@ class ChromaViewer(QMainWindow):
     def start_stream(self, device_index):
         global stream
         global SR
-
         
-
         device_info = sd.query_devices(device_index)
         SR = int(device_info['default_samplerate'])
         num_channels = device_info['max_input_channels']
@@ -157,7 +161,7 @@ class ChromaViewer(QMainWindow):
 
         self.canvas.draw()
 
-# 🚀 Main
+# Main
 def main():
     app = QApplication(sys.argv)
 
