@@ -18,3 +18,6 @@ class AudioEngine:
         self.latest_audio = samples
         self.latest_fft = compute_fft(samples)
         self.latest_chroma = compute_chroma(samples)
+
+    def compute_chroma():
+        

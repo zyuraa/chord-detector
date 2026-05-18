@@ -14,8 +14,8 @@ export default function MicToggle() {
   };
 
   return (
-    <button onClick={toggle}>
-      {muted ? "Stop Mic" : "Start Mic"}
+    <button className="button" onClick={toggle}>
+      {!muted ? "Stop Mic" : "Start Mic"}
     </button>
   );
 }

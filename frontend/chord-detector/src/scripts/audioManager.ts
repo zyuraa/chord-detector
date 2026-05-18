@@ -2,6 +2,8 @@ import socket from "./socket";
 
 class AudioManager {
   private stream: MediaStream | null = null;
+  private audioContext: AudioContext | null = null;
+  private processor: ScriptProcessorNode | null = null;
 
   async startMic() {
     try {
@@ -11,25 +13,25 @@ class AudioManager {
       });
       console.log("audio enabled");
       // create audio context
-      const audioContext = new AudioContext({
+      this.audioContext = new AudioContext({
         sampleRate: 44100,
       });
 
       // deprecated, update later
-      const source = audioContext.createMediaStreamSource(this.stream);
+      const source = this.audioContext.createMediaStreamSource(this.stream);
 
       // processor node
-      const processor = audioContext.createScriptProcessor(4096, 1, 1);
+      this.processor = this.audioContext.createScriptProcessor(4096, 1, 1);
 
-      source.connect(processor);
-      processor.connect(audioContext.destination);
+      source.connect(this.processor);
+      this.processor.connect(this.audioContext.destination);
 
-      processor.onaudioprocess = (event) => {
+      this.processor.onaudioprocess = (event) => {
         const input = event.inputBuffer.getChannelData(0);
 
         // float32array datatype
         if (socket.readyState === WebSocket.OPEN) {
-          socket.send(JSON.stringify(input));
+          socket.send(input.buffer);
         }
       };
 
