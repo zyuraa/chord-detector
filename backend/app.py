@@ -1,12 +1,13 @@
 from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
+from audio_processor import AudioProcessor
 
 app = FastAPI()
 
 origins = [
     "http://localhost",
-    "http://localhost:5173",
+    "http://localhost:56198",
 ]
 
 app.add_middleware(
@@ -22,22 +23,27 @@ app.add_middleware(
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
 
+    audio_processor = AudioProcessor()
+
     while True:
         # receive raw audio bytes
         data = await websocket.receive_bytes()
 
 
 
-        # convert bytes → float32 numpy array
-        audio = np.frombuffer(data, dtype=np.float32)
+        # convert bytes to float32 numpy array
+        audio_int16 = np.frombuffer(data, dtype=np.int16)
+        audio_float32 = audio_int16.astype(np.float32)
 
-        print(audio[:10])
+        print(audio_float32[:10])
 
-        # your processing here
-        # chord = detect_chord(audio)
+        audio_processor.update_buffer(audio_float32)
 
+        chroma = audio_processor.get_chroma()
+
+        print(chroma)
         # send result back
         await websocket.send_json({
             "message": "received",
-            # "chord": chord
+            #"chord": chroma
         })
